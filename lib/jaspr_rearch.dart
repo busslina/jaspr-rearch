@@ -3,14 +3,14 @@ import 'package:meta/meta.dart';
 import 'package:rearch/rearch.dart';
 
 export 'src/side_effects.dart';
-export 'src/widgets.dart';
+export 'src/components.dart';
 
 /// The API exposed to [RearchConsumer]s to extend their functionality.
 ///
 /// New methods may be added to this interface on any new _minor_ release
 /// (minor in terms of semver).
 @experimental
-abstract interface class WidgetSideEffectApi implements SideEffectApi {
+abstract interface class ComponentSideEffectApi implements SideEffectApi {
   /// The [BuildContext] of the associated [RearchConsumer].
   BuildContext get context;
 
@@ -21,25 +21,25 @@ abstract interface class WidgetSideEffectApi implements SideEffectApi {
   void removeDeactivateListener(SideEffectApiCallback callback);
 }
 
-/// Defines what a [WidgetSideEffect] should look like (a [Function]
-/// that consumes a [WidgetSideEffectApi] and returns something).
+/// Defines what a [ComponentSideEffect] should look like (a [Function]
+/// that consumes a [ComponentSideEffectApi] and returns something).
 ///
 /// If your side effect is more advanced or requires parameters,
 /// simply make a callable class instead of just a regular [Function]!
-typedef WidgetSideEffect<T> = T Function(WidgetSideEffectApi);
+typedef ComponentSideEffect<T> = T Function(ComponentSideEffectApi);
 
-/// Represents an object that can [register] [WidgetSideEffect]s.
-abstract interface class WidgetSideEffectRegistrar
+/// Represents an object that can [register] [ComponentSideEffect]s.
+abstract interface class ComponentSideEffectRegistrar
     implements SideEffectRegistrar {
   @override
-  T register<T>(WidgetSideEffect<T> sideEffect);
+  T register<T>(ComponentSideEffect<T> sideEffect);
 }
 
-/// The [WidgetHandle] is to [Widget]s what a [CapsuleHandle] is to
+/// The [ComponentHandle] is to [Widget]s what a [CapsuleHandle] is to
 /// [Capsule]s.
 ///
-/// [WidgetHandle]s provide a mechanism to watch [Capsule]s and
+/// [ComponentHandle]s provide a mechanism to watch [Capsule]s and
 /// register [SideEffect]s, so all Capsule-specific methodologies
 /// carry over.
-abstract interface class WidgetHandle
-    implements CapsuleReader, WidgetSideEffectRegistrar, RearchHandle {}
+abstract interface class ComponentHandle
+    implements CapsuleReader, ComponentSideEffectRegistrar, RearchHandle {}

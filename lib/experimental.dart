@@ -58,7 +58,7 @@ abstract class RearchInjection<W extends RearchInjection<W, Data>, Data>
   /// but instead of creating a new widget,
   /// you are creating some data/state to inject into the widget tree
   /// (internally using an [InheritedWidget].
-  Data build(BuildContext context, WidgetHandle use);
+  Data build(BuildContext context, ComponentHandle use);
 
   @override
   Element createElement() => _RearchInjectionElement<W, Data>(this);

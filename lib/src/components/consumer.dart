@@ -1,24 +1,24 @@
-part of '../widgets.dart';
+part of '../components.dart';
 
 /// {@template rearch.rearchBuilder}
-/// A [Builder]-style [Widget] whose [builder] has access to a [WidgetHandle]
+/// A [Builder]-style [Component] whose [builder] has access to a [ComponentHandle]
 /// and can consequently consume [Capsule]s and [SideEffect]s.
 /// {@endtemplate}
 class RearchBuilder extends RearchConsumer {
   /// {@macro rearch.rearchBuilder}
   const RearchBuilder({required this.builder, super.key});
 
-  /// Builds the child [Widget] with the supplied [BuildContext] and
-  /// [WidgetHandle].
-  final Component Function(BuildContext, WidgetHandle) builder;
+  /// Builds the child [Component] with the supplied [BuildContext] and
+  /// [ComponentHandle].
+  final Component Function(BuildContext, ComponentHandle) builder;
 
   @override
-  Component build(BuildContext context, WidgetHandle use) =>
+  Component build(BuildContext context, ComponentHandle use) =>
       builder(context, use);
 }
 
 /// {@template rearch.rearchConsumer}
-/// A [Widget] that has access to a [WidgetHandle]
+/// A [Component] that has access to a [ComponentHandle]
 /// and can consequently consume [Capsule]s and [SideEffect]s.
 /// {@endtemplate}
 abstract class RearchConsumer extends Component {
@@ -28,13 +28,13 @@ abstract class RearchConsumer extends Component {
   @override
   Element createElement() => _RearchElement(this);
 
-  /// Builds the [Widget] using the supplied [context] and [use].
+  /// Builds the [Component] using the supplied [context] and [use].
   @protected
-  Component build(BuildContext context, WidgetHandle use);
+  Component build(BuildContext context, ComponentHandle use);
 }
 
 class _RearchElement extends BuildableElement {
-  _RearchElement(RearchConsumer super.widget);
+  _RearchElement(RearchConsumer super.component);
 
   final deactivateListeners = <SideEffectApiCallback>{};
   final disposeListeners = <SideEffectApiCallback>{};
@@ -63,7 +63,7 @@ class _RearchElement extends BuildableElement {
       final consumer = super.component as RearchConsumer;
       return consumer.build(
         this,
-        _WidgetHandleImpl(_WidgetSideEffectApiProxyImpl(this), container),
+        _ComponentHandleImpl(_ComponentSideEffectApiProxyImpl(this), container),
       );
     } finally {
       // We need to do some dependency management here to ensure that we
@@ -95,11 +95,11 @@ class _RearchElement extends BuildableElement {
   }
 
   // NOTE: for some reason, Flutter doesn't rebuild an Element automatically
-  // when its Widget changes; thus, we need to override this method.
+  // when its Component changes; thus, we need to override this method.
   // See https://github.com/GregoryConrad/rearch-dart/issues/163
   @override
-  void update(RearchConsumer newWidget) {
-    super.update(newWidget);
+  void update(RearchConsumer newComponent) {
+    super.update(newComponent);
 
     // TODO: solve this?
     // rebuild(force: true);
@@ -131,10 +131,10 @@ class _RearchElement extends BuildableElement {
   }
 }
 
-/// This is needed so that [WidgetSideEffectApi.rebuild] doesn't conflict with
+/// This is needed so that [ComponentSideEffectApi.rebuild] doesn't conflict with
 /// [Element.rebuild].
-class _WidgetSideEffectApiProxyImpl implements WidgetSideEffectApi {
-  const _WidgetSideEffectApiProxyImpl(this.manager);
+class _ComponentSideEffectApiProxyImpl implements ComponentSideEffectApi {
+  const _ComponentSideEffectApiProxyImpl(this.manager);
   final _RearchElement manager;
 
   @override
@@ -171,12 +171,12 @@ class _WidgetSideEffectApiProxyImpl implements WidgetSideEffectApi {
   void unregisterDispose(SideEffectApiCallback callback) =>
       manager.disposeListeners.remove(callback);
 
-  /// [rebuild] just marks the corresponding widget as dirty,
-  /// so all affected widgets will be built together on the next frame for free.
+  /// [rebuild] just marks the corresponding component as dirty,
+  /// so all affected components will be built together on the next frame for free.
   /// Thus, all we need to do is update all the capsules in a single txn
-  /// before the widgets are built again.
+  /// before the components are built again.
   /// This works out somewhat nicely, as we can easily intermingle
-  /// widget and capsule side effects within a single transaction.
+  /// component and capsule side effects within a single transaction.
   @override
   void runTransaction(void Function() sideEffectTransaction) =>
       CapsuleContainerProvider.containerOf(
@@ -184,10 +184,10 @@ class _WidgetSideEffectApiProxyImpl implements WidgetSideEffectApi {
       ).runTransaction(sideEffectTransaction);
 }
 
-class _WidgetHandleImpl implements WidgetHandle {
-  _WidgetHandleImpl(this.api, this.container);
+class _ComponentHandleImpl implements ComponentHandle {
+  _ComponentHandleImpl(this.api, this.container);
 
-  final _WidgetSideEffectApiProxyImpl api;
+  final _ComponentSideEffectApiProxyImpl api;
   final CapsuleContainer container;
   int sideEffectDataIndex = 0;
 
@@ -197,7 +197,7 @@ class _WidgetHandleImpl implements WidgetHandle {
     final isCurrentlyBuilding = api.manager.capsulesUsedInCurrBuild != null;
     if (!isCurrentlyBuilding) {
       log(
-        'You attempted to use() a capsule outside of the widget build!\n'
+        'You attempted to use() a capsule outside of the component build!\n'
         'While this is currently allowed to support things such as:\n'
         '  onPressed: () => use(myManager).value = newState,\n'
         'You should *not* be relying upon this behavior, as:\n'
@@ -205,8 +205,8 @@ class _WidgetHandleImpl implements WidgetHandle {
         '  2. Rebuilds will *not* be triggered when the capsule changes\n'
         'To fix this, simply add a line near the start of your build function '
         'that preemptively use()-s the capsule and stores that result. '
-        'This warning can also be triggered if you have a Builder-style widget '
-        'that uses the WidgetHandle of one of its ancestors; '
+        'This warning can also be triggered if you have a Builder-style'
+        'component that uses the ComponentHandle of one of its ancestors; '
         'the same fix applies in that situation.',
         level: 900, // NOTE: this is Level.WARNING from package:logging
         stackTrace: StackTrace.current,
@@ -217,7 +217,7 @@ class _WidgetHandleImpl implements WidgetHandle {
   }
 
   @override
-  T register<T>(WidgetSideEffect<T> sideEffect) {
+  T register<T>(ComponentSideEffect<T> sideEffect) {
     assert(
       api.manager.debugDoingBuild,
       "You may only register side effects during a RearchConsumers's build! "

@@ -7,11 +7,11 @@ extension _UseConvenience on SideEffectRegistrar {
   SideEffectRegistrar get use => this;
 }
 
-/// A collection of the builtin [WidgetSideEffect]s.
-extension BuiltinWidgetSideEffects on WidgetSideEffectRegistrar {
-  /// The [WidgetSideEffectApi] backing this [WidgetSideEffectRegistrar].
-  WidgetSideEffectApi api() => register((api) => api);
+/// A collection of the builtin [ComponentSideEffect]s.
+extension BuiltinComponentSideEffects on ComponentSideEffectRegistrar {
+  /// The [ComponentSideEffectApi] backing this [ComponentSideEffectRegistrar].
+  ComponentSideEffectApi api() => register((api) => api);
 
-  /// The [BuildContext] associated with this [WidgetSideEffectRegistrar].
+  /// The [BuildContext] associated with this [ComponentSideEffectRegistrar].
   BuildContext context() => register((api) => api.context);
 }

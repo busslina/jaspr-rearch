@@ -1,14 +1,14 @@
-part of '../widgets.dart';
+part of '../components.dart';
 
-/// Provides [toWarmUpComponent], a mechanism to create a [Widget] from an
+/// Provides [toWarmUpComponent], a mechanism to create a [Component] from an
 /// [Iterable] of the current states of some "warm up" [Capsule]s.
 extension CapsuleWarmUp<T> on Iterable<AsyncValue<T>> {
-  /// Creates a [Widget] from an [Iterable] of the current states of
+  /// Creates a [Component] from an [Iterable] of the current states of
   /// some "warm up" [Capsule]s.
   ///
   /// - [child] is returned when all of the current states are [AsyncData].
   /// - [loading] is returned when any of the current states are [AsyncLoading].
-  /// - [errorBuilder] is called to build the returned [Widget] when any
+  /// - [errorBuilder] is called to build the returned [Component] when any
   /// of the current states are [AsyncError].
   Component toWarmUpComponent({
     required Component Function(List<AsyncError<T>>) errorBuilder,

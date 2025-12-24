@@ -1,9 +1,9 @@
-part of '../widgets.dart';
+part of '../components.dart';
 
 /// {@template rearch.bootstrapper}
 /// Bootstraps rearch for use in Flutter.
 ///
-/// Provides a [CapsuleContainer] to the rest of the [Widget] tree via
+/// Provides a [CapsuleContainer] to the rest of the [Component] tree via
 /// [CapsuleContainerProvider].
 /// {@endtemplate}
 class RearchBootstrapper extends StatefulComponent {
